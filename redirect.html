@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Open in Obsidian</title>
+</head>
+<body style="font-family: system-ui; margin: 24px;">
+  <h1>Obsidian öffnen</h1>
+  <p id="status">Starte Obsidian…</p>
+  <p><a id="manual" href="#">Manuell öffnen</a></p>
+
+<script>
+(function () {
+  // Unterstützt beide Formen:
+  //   ?vault=MeinVault&file=Ordner/Note
+  //   #vault=MeinVault&file=Ordner/Note   (falls eine App Query-Params kaputtmacht)
+  const query = new URLSearchParams(window.location.search);
+  const hashRaw = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
+  const hash = new URLSearchParams(hashRaw);
+
+  const vault = query.get("vault") || hash.get("vault");
+  const file  = query.get("file")  || hash.get("file");
+
+  const statusEl = document.getElementById("status");
+  const manualEl = document.getElementById("manual");
+
+  if (!vault || !file) {
+    statusEl.textContent = "Fehlende Parameter: vault und/oder file.";
+    manualEl.removeAttribute("href");
+    manualEl.textContent = "Beispiel-Link anzeigen";
+    manualEl.onclick = function () {
+      alert("Beispiel:\n\nopen.html?vault=MeinVault&file=Meetings/Kunde%20Mueller\n\noder\nopen.html#vault=MeinVault&file=Meetings/Kunde%20Mueller");
+      return false;
+    };
+    return;
+  }
+
+  // Obsidian-URI bauen (file ohne .md ist ok)
+  const uri = "obsidian://open?vault=" + encodeURIComponent(vault) +
+              "&file=" + encodeURIComponent(file);
+
+  manualEl.href = uri;
+  manualEl.textContent = "In Obsidian öffnen";
+
+  // Auto-Versuch (kann je nach Browser/Policy geblockt werden)
+  statusEl.textContent = "Wenn kein Popup kommt, klicke „In Obsidian öffnen“.";
+  setTimeout(function () { window.location.href = uri; }, 50);
+})();
+</script>
+</body>
+</html>
